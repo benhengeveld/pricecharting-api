@@ -1,19 +1,29 @@
 {
-  "name": "pricecharting-api",
-  "type": "module",
-  "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js"
-  },
-  "dependencies": {
-    "@hono/node-server": "^2.1.4",
-    "hono": "^5.0.0"
-  },
-  "devDependencies": {
-    "@hono/cli": "^1.0.0",
-    "@types/node": "^26.1.1",
-    "tsx": "^4.23.0",
-    "typescript": "^7.0.2"
-  }
+	"name": "pricecharting-api",
+	"type": "module",
+	"scripts": {
+		"dev": "tsx watch src/index.ts",
+		"build": "tsc",
+		"start": "node dist/index.js",
+		"format": "prettier --write .",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint ."
+	},
+	"dependencies": {
+		"@hono/node-server": "^2.1.4",
+		"hono": "^5.0.0"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@hono/cli": "^1.0.0",
+		"@trivago/prettier-plugin-sort-imports": "^7.0.0",
+		"@types/node": "^26.1.1",
+		"eslint": "^10.17.0",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.2",
+		"tsx": "^4.23.0",
+		"typescript": "npm:@typescript/typescript6@~6.0.2",
+		"typescript-eslint": "^8.75.0",
+		"typescript7": "npm:typescript@^7.0.2"
+	}
 }
