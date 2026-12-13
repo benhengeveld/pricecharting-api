@@ -1,13 +1,28 @@
-FROM oven/bun:alpine
+FROM node:26-slim AS builder
 
 WORKDIR /app
 
-COPY --chown=bun:bun package.json bun.lock tsconfig.json ./
+RUN npm install -g corepack && corepack enable
 
-RUN bun install --frozen-lockfile --production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
-COPY --chown=bun:bun src/ ./src/
+COPY . .
+RUN pnpm build
 
-EXPOSE 3000
+FROM node:26-slim
 
-CMD ["bun", "run", "src/index.ts"]
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+RUN npm install -g corepack && corepack enable && chown node:node /app
+
+USER node
+
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --prod --frozen-lockfile
+
+COPY --from=builder --chown=node:node /app/dist ./dist
+
+CMD ["node", "dist/index.js"]

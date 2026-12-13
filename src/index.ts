@@ -1,24 +1,26 @@
-import { Hono } from "hono";
-import { prettyJSON } from "hono/pretty-json";
-import { pricecharting } from "./routes/pricecharting";
-import { health } from "./routes/health";
-import { authMiddleware } from "./middleware/auth";
+import { serve } from '@hono/node-server';
 
-const app = new Hono();
+import app from '#/app.js';
+import { db } from '#/db/postgres.js';
+import { env } from '#/env.js';
 
-app.use("*", prettyJSON());
-app.use("/api/*", authMiddleware);
+const server = serve(
+	{
+		fetch: app.fetch,
+		port: env.API_PORT
+	},
+	(info) => {
+		console.log(`Server is running on http://localhost:${info.port}`);
+	}
+);
 
-app.route("/api", pricecharting);
-app.route("/health", health);
+function shutdown() {
+	server.close(() => {
+		db.end().catch((error: unknown) => {
+			console.error('Failed to close database pool:', error);
+		});
+	});
+}
 
-app.notFound((c) => {
-	return c.json({ error: "Not Found" }, 404);
-});
-
-app.onError((err, c) => {
-	console.error("Unhandled error:", err);
-	return c.json({ error: "Internal Server Error" }, 500);
-});
-
-export default app;
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
