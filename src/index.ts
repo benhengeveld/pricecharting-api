@@ -15,8 +15,10 @@ const server = serve(
 );
 
 function shutdown() {
-	server.close(async () => {
-		await db.end();
+	server.close(() => {
+		db.end().catch((error: unknown) => {
+			console.error('Failed to close database pool:', error);
+		});
 	});
 }
 

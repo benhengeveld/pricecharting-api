@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { type Price, getPrice, getPrices } from '#/db/prices.js';
 import { toCsv } from '#/utils/csv.js';
 
-const MAX_IDS = 250;
+const MAX_ITEMS = 1000;
 
 const PRICE_FIELDS = [
 	'id',
@@ -48,7 +48,7 @@ const PricesQuerySchema = PriceQuerySchema.extend({
 	ids: z
 		.string()
 		.transform((value) => value.split(',').map((id) => id.trim()))
-		.pipe(z.array(ProductIdSchema).min(1).max(MAX_IDS))
+		.pipe(z.array(ProductIdSchema).min(1).max(MAX_ITEMS))
 		.transform((ids) => [...new Set(ids)])
 });
 
