@@ -1,0 +1,12 @@
+node_modules/
+.cache/
+.git/
+.vscode/
+.gitignore
+.env
+.env.example
+README.md
+dist
+.env.*
+Dockerfile
+docker-compose.yml
