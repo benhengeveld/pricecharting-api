@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Context, Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 
 import { db } from '#/db/postgres.js';
@@ -73,6 +74,15 @@ hono.get('/', zValidator('query', PricesQuerySchema), async (c) => {
 
 	const prices = await getPrices(ids);
 
+	const foundIds = new Set(prices.map((price) => price.id));
+	const missingIds = ids.filter((id) => !foundIds.has(id));
+
+	if (missingIds.length > 0) {
+		throw new HTTPException(404, {
+			message: `Products not found: ${missingIds.join(', ')}`
+		});
+	}
+
 	return respond(c, prices, { format, fields });
 });
 
@@ -85,6 +95,12 @@ hono.get(
 		const options = c.req.valid('query');
 
 		const price = await getPrice(id);
+
+		if (!price) {
+			throw new HTTPException(404, {
+				message: 'Product not found'
+			});
+		}
 
 		return respond(c, [price], options, true);
 	}
@@ -116,18 +132,13 @@ const PRICES_QUERY = `
 
 async function getPrices(ids: number[]): Promise<Price[]> {
 	const result = await db.query<Price>(PRICES_QUERY, [ids]);
-
-	if (result.rows.length !== ids.length) {
-		throw new Error('Failed'); // TODO: Return null or throw error?
-	}
-
 	return result.rows;
 }
 
-async function getPrice(id: number): Promise<Price> {
+async function getPrice(id: number): Promise<Price | null> {
 	const prices = await getPrices([id]);
 	if (prices === null || prices.length === 0) {
-		throw new Error('Failed'); // TODO: Return null or throw error?
+		return null;
 	}
 	return prices[0];
 }
