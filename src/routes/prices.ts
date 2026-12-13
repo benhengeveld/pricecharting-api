@@ -3,7 +3,7 @@ import { Context, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 
-import { db } from '#/db/postgres.js';
+import { type Price, getPrice, getPrices } from '#/db/prices.js';
 import { toCsv } from '#/utils/csv.js';
 
 const MAX_IDS = 250;
@@ -22,19 +22,6 @@ const PRICE_FIELDS = [
 ] as const;
 
 type PriceField = (typeof PRICE_FIELDS)[number];
-
-interface Price {
-	id: number;
-	name: string;
-	consoleName: string;
-	consoleUri: string;
-	uri: string;
-	imageUri: string;
-	priceDate: Date;
-	loosePrice: number | null;
-	cibPrice: number | null;
-	newPrice: number | null;
-}
 
 const ProductIdSchema = z
 	.string()
@@ -105,43 +92,6 @@ hono.get(
 		return respond(c, [price], options, true);
 	}
 );
-
-const PRICES_QUERY = `
-	SELECT
-		P.pricecharting_id AS id,
-		P.name,
-		C.name AS "consoleName",
-		C.uri AS "consoleUri",
-		P.uri,
-		P.image_uri AS "imageUri",
-		P.price_date AS "priceDate",
-		P.loose_price_cad AS "loosePrice",
-		P.cib_price_cad AS "cibPrice",
-		P.new_price_cad AS "newPrice"
-	FROM
-		product_with_latest_price_cad AS P
-	LEFT JOIN
-		console AS C
-		ON
-		P.console_id = C.id
-	WHERE
-		P.pricecharting_id = ANY($1::integer[])
-	ORDER BY
-		array_position($1::integer[], P.pricecharting_id)
-`;
-
-async function getPrices(ids: number[]): Promise<Price[]> {
-	const result = await db.query<Price>(PRICES_QUERY, [ids]);
-	return result.rows;
-}
-
-async function getPrice(id: number): Promise<Price | null> {
-	const prices = await getPrices([id]);
-	if (prices === null || prices.length === 0) {
-		return null;
-	}
-	return prices[0];
-}
 
 function selectFields(price: Price, fields: PriceField[]): Partial<Price> {
 	return Object.fromEntries(fields.map((field) => [field, price[field]]));
