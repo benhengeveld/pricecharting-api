@@ -8,10 +8,11 @@ const PRICES_QUERY = `
 		C.uri AS "consoleUri",
 		P.uri,
 		P.image_uri AS "imageUri",
-		P.price_date AS "priceDate",
-		P.loose_price_cad AS "loosePrice",
-		P.cib_price_cad AS "cibPrice",
-		P.new_price_cad AS "newPrice"
+		P.price_date::text AS "priceDate",
+		P.loose_price_cad::float8 AS "loosePrice",
+		P.cib_price_cad::float8 AS "cibPrice",
+		P.new_price_cad::float8 AS "newPrice",
+		CONCAT('https://www.pricecharting.com/game/', C.uri, '/', P.uri) AS "pricechartingLink"
 	FROM
 		product_with_latest_price_cad AS P
 	LEFT JOIN
@@ -31,10 +32,11 @@ export interface Price {
 	consoleUri: string;
 	uri: string;
 	imageUri: string;
-	priceDate: Date;
+	priceDate: string;
 	loosePrice: number | null;
 	cibPrice: number | null;
 	newPrice: number | null;
+	pricechartingLink: string;
 }
 
 export async function getPrices(ids: number[]): Promise<Price[]> {

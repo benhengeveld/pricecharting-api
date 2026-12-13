@@ -6,6 +6,6 @@ import sheets from '#/routes/sheets.js';
 const app = new Hono();
 
 app.route('/api/prices', prices);
-app.route('/api/sheets', sheets);
+app.route('/api/sheets/prices', sheets);
 
 export default app;
