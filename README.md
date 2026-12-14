@@ -1,19 +1,16 @@
 # pricecharting-api
 
-## Using PriceCharting prices in Google Sheets
-
-Add a `PRICECHARTING` function to your spreadsheet to look up game prices (in CAD).
-
-### Setup
+## Google Sheets Setup
 
 1. In your spreadsheet, open **Extensions → Apps Script**.
 2. Delete anything in the editor and paste in the script below.
-3. Replace `https://your-host.example.com` with the address of the PriceCharting API.
+3. Replace `pricecharting-api-key` with your api key
 4. Click **Save**.
 5. Back in the spreadsheet, type `=PRICECHARTING(...)` in a cell. The first time, Google asks you to allow the script to connect to an external service; click **Allow**.
 
 ```js
-const PRICECHARTING_API_URL = 'https://your-host.example.com/api/sheets/products';
+const PRICECHARTING_API_URL = 'https://games.desynced.dev/api/products/list';
+const PRICECHARTING_API_KEY = 'pricecharting-api-key';
 
 /**
  * Looks up PriceCharting prices (CAD) for a range of products.
@@ -39,6 +36,9 @@ function PRICECHARTING(productNames, priceTypes, consoleNames) {
 	const response = UrlFetchApp.fetch(PRICECHARTING_API_URL, {
 		method: 'post',
 		contentType: 'application/json',
+		headers: {
+			'X-API-Key': PRICECHARTING_API_KEY
+		},
 		payload: JSON.stringify(payload),
 		muteHttpExceptions: true
 	});
