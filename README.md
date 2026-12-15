@@ -10,7 +10,8 @@
 
 ```js
 const PRICECHARTING_API_URL = 'https://games.desynced.dev/api/products/list';
-const PRICECHARTING_API_KEY = 'pricecharting-api-key';
+const PRICECHARTING_API_KEY = '92101d1932b7fa359a130417fd5919eeb5d909f9ec6e54ec4be29be3a1e6706c';
+const CACHE_DURATION = 24 * 60 * 60 * 1000;
 
 /**
  * Looks up PriceCharting prices (CAD) for a range of products.
@@ -29,8 +30,25 @@ function PRICECHARTING(productNames, priceTypes, consoleNames) {
 		productNames: toList(productNames),
 		priceTypes: toList(priceTypes)
 	};
+
 	if (consoleNames !== undefined) {
 		payload.consoleNames = toList(consoleNames);
+	}
+
+	const body = JSON.stringify(payload);
+	const cacheKey =
+		'pricecharting_' +
+		Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, body));
+
+	const properties = PropertiesService.getScriptProperties();
+	const cached = properties.getProperty(cacheKey);
+
+	if (cached) {
+		const { timestamp, data } = JSON.parse(cached);
+
+		if (Date.now() - timestamp < CACHE_DURATION) {
+			return data;
+		}
 	}
 
 	const response = UrlFetchApp.fetch(PRICECHARTING_API_URL, {
@@ -39,16 +57,27 @@ function PRICECHARTING(productNames, priceTypes, consoleNames) {
 		headers: {
 			'X-API-Key': PRICECHARTING_API_KEY
 		},
-		payload: JSON.stringify(payload),
+		payload: body,
 		muteHttpExceptions: true
 	});
+
 	if (response.getResponseCode() !== 200) {
 		throw new Error(
 			`PriceCharting API ${response.getResponseCode()}: ${response.getContentText()}`
 		);
 	}
 
-	return JSON.parse(response.getContentText()).map((product) => [product?.price ?? '']);
+	const data = JSON.parse(response.getContentText()).map((product) => [product?.price ?? '']);
+
+	properties.setProperty(
+		cacheKey,
+		JSON.stringify({
+			timestamp: Date.now(),
+			data
+		})
+	);
+
+	return data;
 }
 ```
 
